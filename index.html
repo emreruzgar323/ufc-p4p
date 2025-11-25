@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UFC Pound-for-Pound Dövüşçüler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050509;
+            --card-bg: rgba(15, 15, 25, 0.9);
+            --accent: #e50914;
+            --accent-soft: rgba(229, 9, 20, 0.3);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border-subtle: rgba(148, 163, 184, 0.25);
+            --glass: rgba(15, 23, 42, 0.75);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top, #111827 0, #020617 50%, #000 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        /* Genel layout */
+        .app {
+            max-width: 1200px;
+            width: 100%;
+            padding: 24px 16px 32px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: radial-gradient(circle at 30% 0, #facc15, #e11d48, #020617);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 1px rgba(15,23,42,0.8),
+                        0 18px 45px rgba(0,0,0,0.8);
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .logo-text h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .meta-info {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15,23,42,0.4);
+        }
+
+        .pill strong {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Grid */
+        .fighters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .fighter-card {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            box-shadow:
+                0 18px 40px rgba(0,0,0,0.9),
+                0 0 0 1px rgba(15,23,42,0.9);
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .fighter-card:hover {
+            transform: translateY(-4px) translateZ(0);
+            border-color: rgba(248, 250, 252, 0.55);
+            box-shadow:
+                0 26px 70px rgba(0,0,0,1),
+                0 0 0 1px rgba(248,250,252,0.06);
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 2;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: radial-gradient(circle at top left, #f97316, #b91c1c);
+            box-shadow: 0 0 0 1px rgba(15,23,42,0.7);
+        }
+
+        .champ-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 2;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #eab308, #f97316);
+            color: #020617;
+            box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.5);
+        }
+
+        .fighter-bg {
+            position: relative;
+            height: 160px;
+            background-position: center top;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+
+        .fighter-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(15,23,42,0.9), rgba(15,23,42,0.1));
+        }
+
+        .fighter-main {
+            padding: 12px 14px 14px;
+            position: relative;
+        }
+
+        .name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .name-row h2 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .division-badge {
+            font-size: 0.72rem;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(148,163,184,0.4);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+
+        .meta-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .value {
+            font-size: 0.85rem;
+        }
+
+        .record {
+            font-family: "Inter", system-ui;
+            font-feature-settings: "tnum" 1, "lnum" 1;
+            letter-spacing: 0.03em;
+        }
+
+        .tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.85);
+            border: 1px solid rgba(75,85,99,0.9);
+            color: var(--text-muted);
+        }
+
+        .tag.primary {
+            border-color: rgba(248,250,252,0.7);
+            color: #e5e7eb;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, rgba(15,23,42,0.2), rgba(0,0,0,0.9));
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            max-width: 720px;
+            width: 100%;
+            background: radial-gradient(circle at top, rgba(31,41,55,0.88), rgba(15,23,42,0.98));
+            border-radius: 20px;
+            border: 1px solid rgba(148,163,184,0.6);
+            box-shadow:
+                0 30px 90px rgba(0,0,0,1),
+                0 0 0 1px rgba(15,23,42,0.9);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            padding: 16px 18px 10px;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .modal-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 2px solid rgba(248,250,252,0.8);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+            flex-shrink: 0;
+        }
+
+        .modal-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-title {
+            flex: 1;
+        }
+
+        .modal-title h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-title .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .modal-close {
+            border: none;
+            background: rgba(15,23,42,0.8);
+            border-radius: 999px;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        .modal-close:hover {
+            background: rgba(30,64,175,0.9);
+            color: #f9fafb;
+        }
+
+        .modal-body {
+            padding: 0 18px 16px;
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.6fr;
+            gap: 16px;
+        }
+
+        .modal-section-title {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .details-list {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .details-item span {
+            display: block;
+        }
+
+        .details-item .label {
+            font-size: 0.7rem;
+        }
+
+        .details-item .value {
+            font-weight: 500;
+        }
+
+        .belts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .belt-pill {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(250, 204, 21, 0.08);
+            border: 1px solid rgba(234, 179, 8, 0.55);
+            color: #fde68a;
+        }
+
+        .modal-bio {
+            font-size: 0.8rem;
+            color: #e5e7eb;
+            line-height: 1.5;
+        }
+
+        .modal-footer {
+            border-top: 1px solid rgba(51,65,85,0.9);
+            padding: 10px 18px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-footer span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .modal-footer .record-big {
+            font-family: "Inter", system-ui;
+            font-feature-settings: "tnum" 1, "lnum" 1;
+            letter-spacing: 0.06em;
+            font-size: 0.82rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgba(15,23,42,0.9);
+        }
+
+        /* Landing (giriş) ekranı */
+        .landing {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at top, rgba(15,23,42,0.4), rgba(0,0,0,0.95)),
+                url("images/ufc-cage.jpg") center/cover no-repeat;
+        }
+
+        .landing::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at top, rgba(15,23,42,0.25) 0, rgba(0,0,0,0.95) 60%),
+                repeating-linear-gradient(135deg, rgba(15,23,42,0.3) 0, rgba(15,23,42,0.3) 1px, transparent 1px, transparent 4px);
+            backdrop-filter: blur(4px);
+        }
+
+        .landing-card {
+            position: relative;
+            z-index: 1;
+            max-width: 420px;
+            width: 92%;
+            padding: 22px 20px 18px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.9));
+            border: 1px solid rgba(148,163,184,0.7);
+            box-shadow:
+                0 30px 80px rgba(0,0,0,1),
+                0 0 0 1px rgba(15,23,42,0.9);
+        }
+
+        .landing-eyebrow {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .landing-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .landing-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .landing-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .landing-badge {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgba(15,23,42,0.85);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .landing-badge span {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #22c55e;
+        }
+
+        .landing-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .landing-btn {
+            flex: 1;
+            border-radius: 999px;
+            border: none;
+            padding: 9px 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--accent), #f97316);
+            color: #f9fafb;
+            box-shadow:
+                0 12px 35px rgba(0,0,0,0.95),
+                0 0 0 1px rgba(15,23,42,0.9);
+        }
+
+        .landing-btn span {
+            font-size: 1.1rem;
+        }
+
+        .landing-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Body state */
+        body.loaded .landing {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .meta-info {
+                justify-content: flex-start;
+            }
+
+            .modal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .fighters-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .fighters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Giriş Ekranı -->
+    <div class="landing" id="landing">
+        <div class="landing-card">
+            <div class="landing-eyebrow">UFC Veri Panosu</div>
+            <div class="landing-title">Pound-for-Pound dövüşçülerini detaylı görmek için tıkla</div>
+            <div class="landing-sub">
+                Güncel resmi sıralamadaki ilk 15 aktif erkek UFC dövüşçüsünü,
+                ana branşları, maç istatistikleri ve kazandıkları kemerlerle incele.
+            </div>
+            <div class="landing-badges">
+                <div class="landing-badge">
+                    <span></span> Resmi sıralama (ilk 15)
+                </div>
+                <div class="landing-badge">
+                    🥊 Kemerler, ülke, yaş
+                </div>
+            </div>
+            <div class="landing-actions">
+                <button class="landing-btn" id="enterBtn">
+                    UFC Pound-for-Pound listesine gir <span>➜</span>
+                </button>
+                <div class="landing-meta">
+                    Arayüzü kapatmak için her zaman ESC veya kart dışına tıklayabilirsin.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana Uygulama -->
+    <div class="app">
+        <header>
+            <div class="logo-area">
+                <div class="logo-badge">U</div>
+                <div class="logo-text">
+                    <h1>UFC Pound-for-Pound • Erkekler</h1>
+                    <p>Resmi aktif P4P sıralaması – ilk 15 dövüşçü</p>
+                </div>
+            </div>
+            <div class="meta-info">
+                <div class="pill"><strong>Kaynak:</strong> UFC / Wikipedia istatistikleri</div>
+                <div class="pill"><strong>Güncellik:</strong> 2025 sonu</div>
+            </div>
+        </header>
+
+        <main>
+            <div class="fighters-grid" id="fightersGrid">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-backdrop" id="fighterModalBackdrop">
+        <div class="modal" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <div class="modal-avatar">
+                    <img src="" alt="" id="modalAvatar">
+                </div>
+                <div class="modal-title">
+                    <h2 id="modalName"></h2>
+                    <div class="subtitle" id="modalSubtitle"></div>
+                </div>
+                <button class="modal-close" id="modalCloseBtn" aria-label="Kapat">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <section>
+                        <div class="modal-section-title">Profil Bilgileri</div>
+                        <div class="details-list" id="detailsList">
+                            <!-- JS -->
+                        </div>
+                        <div class="belts" id="beltsList">
+                            <!-- JS -->
+                        </div>
+                    </section>
+                    <section>
+                        <div class="modal-section-title">Kariyer Özeti</div>
+                        <p class="modal-bio" id="modalBio"></p>
+                    </section>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span id="modalFooterMeta"></span>
+                <span class="record-big" id="modalRecord"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dövüşçü verileri – resmi P4P listesi (ilk 15)
+        // image alanındaki dosyaları /images klasörüne sen koyacaksın kanka.
+        const fighters = [
+            {
+                rank: 1,
+                name: "Islam Makhachev",
+                nickname: "",
+                mainDiscipline: "Sambo / Grappling",
+                division: "Welterweight (eski LW)",
+                country: "Dağıstan / Rusya",
+                age: 34,
+                record: { total: 29, wins: 28, losses: 1, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["UFC Welterweight Şampiyonu", "Eski UFC Lightweight Şampiyonu"],
+                image: "images/islam-makhachev.jpg",
+                bio: "Dağıstan ekolünün son büyük temsilcisi olarak görülen Islam, basınçlı güreş stili, sabırlı striking’i ve cardio’suyla rakiplerini boğuyor. Uzun galibiyet serisi, pound-for-pound listesinin zirvesine çıkmasını sağladı."
+            },
+            {
+                rank: 2,
+                name: "Ilia Topuria",
+                nickname: "El Matador",
+                mainDiscipline: "Boxing / BJJ",
+                division: "Lightweight (eski Featherweight)",
+                country: "Gürcistan / İspanya",
+                age: 28,
+                record: { total: 17, wins: 17, losses: 0, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["UFC Lightweight Şampiyonu", "Eski UFC Featherweight Şampiyonu"],
+                image: "images/ilia-topuria.jpg",
+                bio: "Finishing içgüdüsüyle tanınan Ilia, hem yerde hem ayakta bitirici güce sahip, teknik ve agresif bir striker. Namağlup serisi ve kemer zaferleri onu listede en tepelerde tutuyor."
+            },
+            {
+                rank: 3,
+                name: "Merab Dvalishvili",
+                nickname: "The Machine",
+                mainDiscipline: "Wrestling / Sambo",
+                division: "Bantamweight",
+                country: "Gürcistan / ABD",
+                age: 34,
+                record: { total: 25, wins: 21, losses: 4, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["UFC Bantamweight Şampiyonu"],
+                image: "images/merab-dvalishvili.jpg",
+                bio: "Hiç bitmeyen cardio’su ve takedown yağmuru ile bilinen Merab, bantamweight tarihinin en hacimli güreş istatistiklerine sahip ve kemeri birden fazla kez başarıyla savundu."
+            },
+            {
+                rank: 4,
+                name: "Khamzat Chimaev",
+                nickname: "Borz",
+                mainDiscipline: "Wrestling / BJJ",
+                division: "Middleweight",
+                country: "Çeçenistan / İsveç / BAE",
+                age: 31,
+                record: { total: 15, wins: 15, losses: 0, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["UFC Middleweight Şampiyonu"],
+                image: "images/khamzat-chimaev.jpg",
+                bio: "Kısa sürede rakiplerini domine eden, üst düzey güreşi ve agresif ground-and-pound’u ile dikkat çeken Chimaev, namağlup unvanıyla orta siklette korkulan bir şampiyon."
+            },
+            {
+                rank: 5,
+                name: "Alexandre Pantoja",
+                nickname: "The Cannibal",
+                mainDiscipline: "BJJ / Muay Thai",
+                division: "Flyweight",
+                country: "Brezilya",
+                age: 35,
+                record: { total: 35, wins: 30, losses: 5, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["UFC Flyweight Şampiyonu"],
+                image: "images/alexandre-pantoja.jpg",
+                bio: "Dayanıklılığı ve bitiriciliğiyle öne çıkan Pantoja, flyweight’te en çok bitiriş ve submission rekorlarını elinde tutuyor. Yüksek tempo ve sürekli bitiriş kovalayan stili onu P4P listesinde zirveye taşıdı."
+            },
+            {
+                rank: 6,
+                name: "Alex Pereira",
+                nickname: "Poatan",
+                mainDiscipline: "Kickboks",
+                division: "Light Heavyweight",
+                country: "Brezilya",
+                age: 38,
+                record: { total: 16, wins: 13, losses: 3, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["UFC Light Heavyweight Şampiyonu", "Eski UFC Middleweight Şampiyonu"],
+                image: "images/alex-pereira.jpg",
+                bio: "Dünyaca ünlü kickboks geçmişi, tek yumrukta bitiren sol kroşesi ve büyük maç performanslarıyla bilinen Poatan, kısa sürede iki farklı siklette UFC kemeri kazanarak tarihe geçti."
+            },
+            {
+                rank: 7,
+                name: "Alexander Volkanovski",
+                nickname: "The Great",
+                mainDiscipline: "Striking / Wrestling",
+                division: "Featherweight",
+                country: "Avustralya",
+                age: 37,
+                record: { total: 31, wins: 27, losses: 4, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["UFC Featherweight Şampiyonu (2x)"],
+                image: "images/alexander-volkanovski.jpg",
+                bio: "Taktik zekâsı, oyun planına sadakati ve inanılmaz savunma becerileriyle, birçoklarının ‘gelmiş geçmiş en iyi tüy siklet’ diye andığı şampiyon, P4P listesinden uzun süre düşmedi."
+            },
+            {
+                rank: 8,
+                name: "Tom Aspinall",
+                nickname: "",
+                mainDiscipline: "Boxing / BJJ",
+                division: "Heavyweight",
+                country: "İngiltere",
+                age: 32,
+                record: { total: 19, wins: 15, losses: 3, draws: 0, nc: 1 },
+                isChampion: true,
+                belts: ["UFC Heavyweight Şampiyonu"],
+                image: "images/tom-aspinall.jpg",
+                bio: "Ağır siklet için alışılmadık derecede hızlı elleri ve patlayıcı bitirişleriyle bilinen Aspinall, UFC tarihinin en kısa ortalama fight time rekorlarından birine sahip."
+            },
+            {
+                rank: 9,
+                name: "Max Holloway",
+                nickname: "Blessed",
+                mainDiscipline: "Volume Striking",
+                division: "Lightweight (eski Featherweight)",
+                country: "Hawai, ABD",
+                age: 33,
+                record: { total: 35, wins: 27, losses: 8, draws: 0, nc: 0 },
+                isChampion: true,
+                belts: ["Eski UFC Featherweight Şampiyonu", "UFC BMF Sahibi"],
+                image: "images/max-holloway.jpg",
+                bio: "UFC tarihinin en yüksek significant strike sayılarından bazılarına sahip olan Holloway, hacimli striking’i, dayanıklılığı ve savaşçı ruhuyla efsane statüsünü çoktan garantiledi."
+            },
+            {
+                rank: 10,
+                name: "Dricus du Plessis",
+                nickname: "",
+                mainDiscipline: "Kickboks / Grappling",
+                division: "Middleweight",
+                country: "Güney Afrika",
+                age: 31,
+                record: { total: 26, wins: 23, losses: 3, draws: 0, nc: 0 },
+                isChampion: false,
+                belts: ["Eski UFC Middleweight Şampiyonu"],
+                image: "images/dricus-du-plessis.jpg",
+                bio: "Baskılı stili, bitirici içgüdüsü ve beklenmedik açılardan gelen saldırılarıyla dikkat çeken DDP, Güney Afrika’nın ilk UFC şampiyonu olarak tarihe geçti."
+            },
+            {
+                rank: 11,
+                name: "Jack Della Maddalena",
+                nickname: "",
+                mainDiscipline: "Boxing / Muay Thai",
+                division: "Welterweight",
+                country: "Avustralya",
+                age: 29,
+                record: { total: 21, wins: 18, losses: 3, draws: 0, nc: 0 },
+                isChampion: false,
+                belts: ["Eski UFC Welterweight Şampiyonu"],
+                image: "images/jack-della-maddalena.jpg",
+                bio: "Temiz boksu, vücut vuruşları ve bitirici kombinasyonlarıyla tanınan Jack, kısa sürede welterweight’te uzun bir galibiyet serisi yakalayarak kemere uzandı."
+            },
+            {
+                rank: 12,
+                name: "Arman Tsarukyan",
+                nickname: "",
+                mainDiscipline: "Wrestling / MMA",
+                division: "Lightweight",
+                country: "Ermenistan",
+                age: 29,
+                record: { total: 26, wins: 23, losses: 3, draws: 0, nc: 0 },
+                isChampion: false,
+                belts: [],
+                image: "images/arman-tsarukyan.jpg",
+                bio: "Yüksek seviyeli güreşi, patlayıcı shot’ları ve gelişen striking’iyle Arman, lightweight’te geleceğin uzun süreli kemer adaylarından biri olarak görülüyor."
+            },
+            {
+                rank: 13,
+                name: "Magomed Ankalaev",
+                nickname: "",
+                mainDiscipline: "Combat Sambo / Striking",
+                division: "Light Heavyweight",
+                country: "Dağıstan / Rusya",
+                age: 33,
+                record: { total: 24, wins: 20, losses: 2, draws: 1, nc: 1 },
+                isChampion: false,
+                belts: ["Eski UFC Light Heavyweight Şampiyonu"],
+                image: "images/magomed-ankalaev.jpg",
+                bio: "Dengeli striking’i ve sağlam savunmasıyla bilinen Ankalaev, light heavyweight’te istikrarlı performansları sayesinde kemer çizgisinde kalmaya devam ediyor."
+            },
+            {
+                rank: 14,
+                name: "Belal Muhammad",
+                nickname: "Remember The Name",
+                mainDiscipline: "Wrestling / Pressure",
+                division: "Welterweight",
+                country: "ABD (Filistin kökenli)",
+                age: 37,
+                record: { total: 30, wins: 24, losses: 5, draws: 0, nc: 1 },
+                isChampion: false,
+                belts: ["Eski UFC Welterweight Şampiyonu"],
+                image: "images/belal-muhammad.jpg",
+                bio: "Yüksek fight IQ, pressure güreşi ve cardio’suyla Belal, welterweight’te elit rakipleri domine eden, zor çözülen bir stil ortaya koyuyor."
+            },
+            {
+                rank: 15,
+                name: "Charles Oliveira",
+                nickname: "Do Bronx",
+                mainDiscipline: "BJJ / Muay Thai",
+                division: "Lightweight",
+                country: "Brezilya",
+                age: 36,
+                record: { total: 48, wins: 36, losses: 11, draws: 0, nc: 1 },
+                isChampion: false,
+                belts: ["Eski UFC Lightweight Şampiyonu"],
+                image: "images/charles-oliveira.jpg",
+                bio: "UFC tarihinin en çok submission ve finish rekorlarına sahip olan Oliveira, agresif clinch-muay thai oyunu ile elit BJJ’yi birleştirerek her an bitiriş kovalayan bir tarz sergiliyor."
+            }
+        ];
+
+        const fightersGrid = document.getElementById("fightersGrid");
+        const modalBackdrop = document.getElementById("fighterModalBackdrop");
+        const modalAvatar = document.getElementById("modalAvatar");
+        const modalName = document.getElementById("modalName");
+        const modalSubtitle = document.getElementById("modalSubtitle");
+        const detailsList = document.getElementById("detailsList");
+        const beltsList = document.getElementById("beltsList");
+        const modalBio = document.getElementById("modalBio");
+        const modalFooterMeta = document.getElementById("modalFooterMeta");
+        const modalRecord = document.getElementById("modalRecord");
+        const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+        function renderCards() {
+            fightersGrid.innerHTML = "";
+            fighters.forEach((f) => {
+                const card = document.createElement("article");
+                card.className = "fighter-card";
+                card.dataset.name = f.name;
+
+                const recordText = `${f.record.wins}-${f.record.losses}${f.record.draws ? "-" + f.record.draws : ""}${f.record.nc ? " (1 NC)" : ""}`;
+
+                card.innerHTML = `
+                    <div class="rank-badge">#${f.rank} P4P</div>
+                    ${f.isChampion ? `<div class="champ-tag">Şampiyon</div>` : ""}
+                    <div class="fighter-bg" style="background-image: url('${f.image}');"></div>
+                    <div class="fighter-main">
+                        <div class="name-row">
+                            <h2>${f.name}</h2>
+                            <span class="division-badge">${f.division}</span>
+                        </div>
+                        <div class="meta-row">
+                            <div class="meta-left">
+                                <div class="label">Ana branş</div>
+                                <div class="value">${f.mainDiscipline}</div>
+                            </div>
+                            <div class="meta-left" style="text-align:right;">
+                                <div class="label">Maç istatistiği</div>
+                                <div class="value record">${recordText}</div>
+                            </div>
+                        </div>
+                        <div class="tags-row">
+                            <span class="tag primary">${f.country}</span>
+                            <span class="tag">${f.age} yaş</span>
+                            ${f.isChampion ? `<span class="tag">🥇 Kemer sahibi</span>` : `<span class="tag">Elit contender</span>`}
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener("click", () => openModal(f));
+                fightersGrid.appendChild(card);
+            });
+        }
+
+        function openModal(fighter) {
+            modalAvatar.src = fighter.image;
+            modalAvatar.alt = fighter.name;
+            modalName.textContent = fighter.name + (fighter.nickname ? ` “${fighter.nickname}”` : "");
+            modalSubtitle.textContent = `${fighter.division} • ${fighter.country} • ${fighter.age} yaş`;
+
+            detailsList.innerHTML = `
+                <div class="details-item">
+                    <span class="label">Ana branş</span>
+                    <span class="value">${fighter.mainDiscipline}</span>
+                </div>
+                <div class="details-item">
+                    <span class="label">Toplam maç</span>
+                    <span class="value">${fighter.record.total}</span>
+                </div>
+                <div class="details-item">
+                    <span class="label">Galibiyet</span>
+                    <span class="value">${fighter.record.wins}</span>
+                </div>
+                <div class="details-item">
+                    <span class="label">Mağlubiyet</span>
+                    <span class="value">${fighter.record.losses}</span>
+                </div>
+                <div class="details-item">
+                    <span class="label">Beraberlik</span>
+                    <span class="value">${fighter.record.draws}</span>
+                </div>
+                <div class="details-item">
+                    <span class="label">No Contest</span>
+                    <span class="value">${fighter.record.nc}</span>
+                </div>
+            `;
+
+            beltsList.innerHTML = "";
+            if (fighter.belts && fighter.belts.length) {
+                fighter.belts.forEach((belt) => {
+                    const span = document.createElement("span");
+                    span.className = "belt-pill";
+                    span.textContent = belt;
+                    beltsList.appendChild(span);
+                });
+            }
+
+            modalBio.textContent = fighter.bio;
+
+            modalFooterMeta.textContent = `${fighter.rank}. sırada P4P • ${fighter.division}`;
+            const recordText = `${fighter.record.wins}-${fighter.record.losses}` +
+                (fighter.record.draws ? "-" + fighter.record.draws : "") +
+                (fighter.record.nc ? " • NC: " + fighter.record.nc : "");
+            modalRecord.textContent = `Kariyer: ${recordText}`;
+
+            modalBackdrop.classList.add("open");
+        }
+
+        function closeModal() {
+            modalBackdrop.classList.remove("open");
+        }
+
+        modalBackdrop.addEventListener("click", (e) => {
+            if (e.target === modalBackdrop) {
+                closeModal();
+            }
+        });
+        modalCloseBtn.addEventListener("click", closeModal);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeModal();
+        });
+
+        // Giriş ekranı
+        const enterBtn = document.getElementById("enterBtn");
+        enterBtn.addEventListener("click", () => {
+            document.body.classList.add("loaded");
+        });
+
+        // Sayfa yüklendiğinde kartları çiz
+        renderCards();
+    </script>
+</body>
+</html>
